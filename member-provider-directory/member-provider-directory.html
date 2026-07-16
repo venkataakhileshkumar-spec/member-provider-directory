@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Member &amp; Provider Directory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1C2B39;
+    --ink-soft:#2C3E50;
+    --bg:#EEF1EA;
+    --card:#FFFFFF;
+    --teal:#2F6F62;
+    --teal-dark:#1F4E44;
+    --brick:#A94A35;
+    --brick-dark:#823527;
+    --slate:#6B7A8F;
+    --charcoal:#23282B;
+    --border:#DBDFD3;
+    --tab-shadow: rgba(28,43,57,0.18);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--charcoal);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:'Zilla Slab', serif;
+    margin:0;
+    color:var(--ink);
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  /* ---------- Header ---------- */
+  .app-header{
+    background:var(--ink);
+    color:#F3F1E7;
+    padding:22px 32px;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    border-bottom:4px solid var(--teal);
+  }
+  .app-header h1{
+    color:#F3F1E7;
+    font-size:26px;
+    letter-spacing:0.3px;
+  }
+  .app-header .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:#9FB3B0;
+  }
+  .app-header .stat-line{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:#C9D6D2;
+  }
+
+  /* ---------- Layout with rolodex tabs ---------- */
+  .layout{
+    display:flex;
+    max-width:1200px;
+    margin:36px auto;
+    padding:0 24px 60px;
+    gap:0;
+    align-items:flex-start;
+  }
+  .tab-rail{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    margin-top:18px;
+    flex-shrink:0;
+  }
+  .tab-btn{
+    position:relative;
+    border:none;
+    cursor:pointer;
+    background:var(--slate);
+    color:#fff;
+    font-family:'Zilla Slab', serif;
+    font-weight:600;
+    font-size:15px;
+    padding:14px 22px 14px 18px;
+    border-radius:6px 0 0 6px;
+    text-align:left;
+    width:150px;
+    box-shadow:2px 3px 6px var(--tab-shadow);
+    transition:transform .15s ease, background .15s ease;
+  }
+  .tab-btn .letter{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    display:block;
+    opacity:0.75;
+    margin-bottom:2px;
+    letter-spacing:1px;
+  }
+  .tab-btn:hover{ transform:translateX(-3px); }
+  .tab-btn.active{
+    background:var(--teal);
+    width:168px;
+    transform:translateX(-8px);
+  }
+  .tab-btn.active::after{
+    content:"";
+    position:absolute;
+    right:-1px; top:0; bottom:0;
+    width:8px;
+    background:var(--card);
+  }
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:2px 10px 10px 10px;
+    flex:1;
+    min-width:0;
+    padding:28px 32px 36px;
+    box-shadow:0 6px 18px rgba(28,43,57,0.06);
+  }
+  .panel-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:12px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:22px;
+  }
+  .panel-head p{
+    margin:4px 0 0;
+    color:var(--slate);
+    font-size:13.5px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    border:none;
+    border-radius:5px;
+    padding:10px 18px;
+    cursor:pointer;
+    transition:filter .12s ease, transform .12s ease;
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn-primary{ background:var(--teal); color:#fff; }
+  .btn-primary:hover{ filter:brightness(1.08); }
+  .btn-ghost{ background:transparent; color:var(--ink); border:1.5px solid var(--border); }
+  .btn-ghost:hover{ border-color:var(--slate); }
+  .btn-danger{ background:transparent; color:var(--brick); border:1.5px solid var(--brick); }
+  .btn-danger:hover{ background:var(--brick); color:#fff; }
+  .btn-small{ padding:6px 12px; font-size:12.5px; }
+
+  /* ---------- Search / filter bar ---------- */
+  .filter-bar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:22px;
+  }
+  .filter-bar input, .filter-bar select{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:13.5px;
+    padding:9px 12px;
+    border:1.5px solid var(--border);
+    border-radius:5px;
+    background:#FBFAF6;
+    color:var(--charcoal);
+  }
+  .filter-bar input{ flex:1; min-width:180px; }
+  .filter-bar input:focus, .filter-bar select:focus, .btn:focus-visible, .tab-btn:focus-visible{
+    outline:2px solid var(--teal);
+    outline-offset:2px;
+  }
+
+  /* ---------- Index Card grid (signature element) ---------- */
+  .card-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:18px;
+  }
+  .index-card{
+    position:relative;
+    background:#FCFBF7;
+    border:1px solid var(--border);
+    border-radius:2px;
+    padding:18px 16px 16px;
+    box-shadow:0 2px 5px rgba(28,43,57,0.07);
+  }
+  .index-card::before{
+    /* punch-holes like a real index/rolodex card */
+    content:"";
+    position:absolute;
+    top:8px; left:16px;
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--bg);
+    box-shadow:36px 0 0 var(--bg);
+    border:1px solid var(--border);
+  }
+  .index-card .top-rule{
+    border-top:1px dashed var(--border);
+    margin-top:22px;
+    padding-top:10px;
+  }
+  .index-card h3{ font-size:17px; margin-bottom:2px; }
+  .index-card .sub{
+    font-size:12.5px;
+    color:var(--teal-dark);
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+  }
+  .index-card .field{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:3px 0;
+  }
+  .index-card .field span{ color:var(--slate); }
+  .index-card .tag-row{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin:8px 0;
+  }
+  .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    padding:3px 8px;
+    border-radius:12px;
+    background:#E4EDE9;
+    color:var(--teal-dark);
+  }
+  .tag.plan{ background:#EFE6DE; color:var(--brick-dark); }
+  .status-dot{
+    display:inline-block;
+    width:8px; height:8px;
+    border-radius:50%;
+    margin-right:5px;
+  }
+  .status-active{ background:var(--teal); }
+  .status-inactive{ background:var(--slate); }
+  .card-actions{
+    display:flex;
+    gap:8px;
+    margin-top:14px;
+  }
+  .empty-state{
+    text-align:center;
+    padding:50px 20px;
+    color:var(--slate);
+    font-size:14px;
+    border:1.5px dashed var(--border);
+    border-radius:8px;
+  }
+
+  /* ---------- Linking panel ---------- */
+  .link-layout{
+    display:grid;
+    grid-template-columns:260px 1fr;
+    gap:24px;
+  }
+  .member-picker{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    border-right:1px solid var(--border);
+    padding-right:20px;
+  }
+  .member-pick-btn{
+    text-align:left;
+    background:#FBFAF6;
+    border:1.5px solid var(--border);
+    border-radius:6px;
+    padding:10px 12px;
+    cursor:pointer;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:13.5px;
+    color:var(--ink);
+  }
+  .member-pick-btn.active{
+    border-color:var(--teal);
+    background:#E4EDE9;
+    font-weight:600;
+  }
+  .member-pick-btn .id{ display:block; font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--slate); }
+  .link-checklist{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .link-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 14px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:#FCFBF7;
+  }
+  .link-row.linked{ border-color:var(--teal); background:#EEF5F2; }
+  .link-row .info{ font-size:13.5px; }
+  .link-row .info b{ color:var(--ink); }
+  .link-row .info span{ color:var(--slate); font-size:12px; display:block; }
+  .switch{
+    position:relative;
+    width:42px; height:22px;
+    background:var(--border);
+    border-radius:20px;
+    cursor:pointer;
+    border:none;
+    flex-shrink:0;
+  }
+  .switch.on{ background:var(--teal); }
+  .switch::after{
+    content:"";
+    position:absolute;
+    top:2px; left:2px;
+    width:18px; height:18px;
+    background:#fff;
+    border-radius:50%;
+    transition:left .15s ease;
+  }
+  .switch.on::after{ left:22px; }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(28,43,57,0.45);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    padding:20px;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    background:var(--card);
+    border-radius:8px;
+    padding:28px 30px 26px;
+    width:100%;
+    max-width:440px;
+    box-shadow:0 20px 40px rgba(0,0,0,0.25);
+  }
+  .modal h2{ font-size:20px; margin-bottom:18px; }
+  .form-row{ margin-bottom:14px; display:flex; flex-direction:column; gap:5px; }
+  .form-row label{ font-size:12.5px; font-weight:600; color:var(--ink-soft); }
+  .form-row input, .form-row select{
+    font-family:'IBM Plex Sans', sans-serif;
+    padding:9px 11px;
+    border:1.5px solid var(--border);
+    border-radius:5px;
+    font-size:14px;
+  }
+  .form-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:20px;
+  }
+
+  @media (max-width:760px){
+    .layout{ flex-direction:column; }
+    .tab-rail{ flex-direction:row; margin-top:0; margin-bottom:16px; width:100%; }
+    .tab-btn{ width:auto; flex:1; border-radius:6px; text-align:center; }
+    .tab-btn.active{ width:auto; transform:translateY(-3px); }
+    .tab-btn.active::after{ display:none; }
+    .panel{ border-radius:10px; padding:20px; }
+    .link-layout{ grid-template-columns:1fr; }
+    .member-picker{ border-right:none; border-bottom:1px solid var(--border); padding-right:0; padding-bottom:16px; flex-direction:row; overflow-x:auto; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div>
+    <span class="eyebrow">Directory Base &middot; Internal Use</span>
+    <h1>Member &amp; Provider Directory</h1>
+  </div>
+  <div class="stat-line" id="statLine">— providers &middot; — members</div>
+</header>
+
+<div class="layout">
+  <nav class="tab-rail">
+    <button class="tab-btn active" data-tab="providers"><span class="letter">01</span>Providers</button>
+    <button class="tab-btn" data-tab="members"><span class="letter">02</span>Members</button>
+    <button class="tab-btn" data-tab="linking"><span class="letter">03</span>Linking</button>
+  </nav>
+
+  <!-- ============ PROVIDERS PANEL ============ -->
+  <section class="panel" id="panel-providers">
+    <div class="panel-head">
+      <div>
+        <h2>Providers</h2>
+        <p>Search and manage the clinical provider roster.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openProviderModal()">+ Add provider</button>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" id="providerSearch" placeholder="Search by name or NPI…" oninput="renderProviders()">
+      <select id="specialtyFilter" onchange="renderProviders()">
+        <option value="">All specialties</option>
+      </select>
+      <select id="locationFilter" onchange="renderProviders()">
+        <option value="">All locations</option>
+      </select>
+    </div>
+
+    <div class="card-grid" id="providerGrid"></div>
+  </section>
+
+  <!-- ============ MEMBERS PANEL ============ -->
+  <section class="panel" id="panel-members" style="display:none;">
+    <div class="panel-head">
+      <div>
+        <h2>Members</h2>
+        <p>Manage member records and plan enrollment.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openMemberModal()">+ Add member</button>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" id="memberSearch" placeholder="Search by name or member ID…" oninput="renderMembers()">
+    </div>
+
+    <div class="card-grid" id="memberGrid"></div>
+  </section>
+
+  <!-- ============ LINKING PANEL ============ -->
+  <section class="panel" id="panel-linking" style="display:none;">
+    <div class="panel-head">
+      <div>
+        <h2>Member–Provider Linking</h2>
+        <p>Select a member, then toggle which providers are assigned to them.</p>
+      </div>
+    </div>
+
+    <div class="link-layout">
+      <div class="member-picker" id="memberPicker"></div>
+      <div>
+        <div class="link-checklist" id="linkChecklist"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PROVIDER MODAL ============ -->
+<div class="modal-overlay" id="providerModalOverlay">
+  <form class="modal" id="providerForm" onsubmit="saveProvider(event)">
+    <h2 id="providerModalTitle">Add provider</h2>
+    <input type="hidden" id="providerId">
+    <div class="form-row">
+      <label for="pName">Full name</label>
+      <input type="text" id="pName" required placeholder="e.g. Dr. Alina Reyes">
+    </div>
+    <div class="form-row">
+      <label for="pSpecialty">Specialty</label>
+      <input type="text" id="pSpecialty" required placeholder="e.g. Cardiology" list="specialtyOptions">
+      <datalist id="specialtyOptions"></datalist>
+    </div>
+    <div class="form-row">
+      <label for="pLocation">Location</label>
+      <input type="text" id="pLocation" required placeholder="e.g. Hyderabad">
+    </div>
+    <div class="form-row">
+      <label for="pPhone">Phone</label>
+      <input type="text" id="pPhone" required placeholder="e.g. (040) 555-0148">
+    </div>
+    <div class="form-row">
+      <label for="pStatus">Status</label>
+      <select id="pStatus">
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('providerModalOverlay')">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save provider</button>
+    </div>
+  </form>
+</div>
+
+<!-- ============ MEMBER MODAL ============ -->
+<div class="modal-overlay" id="memberModalOverlay">
+  <form class="modal" id="memberForm" onsubmit="saveMember(event)">
+    <h2 id="memberModalTitle">Add member</h2>
+    <input type="hidden" id="memberId">
+    <div class="form-row">
+      <label for="mName">Full name</label>
+      <input type="text" id="mName" required placeholder="e.g. Priya Nair">
+    </div>
+    <div class="form-row">
+      <label for="mDob">Date of birth</label>
+      <input type="date" id="mDob" required>
+    </div>
+    <div class="form-row">
+      <label for="mPlan">Plan</label>
+      <select id="mPlan">
+        <option>Gold PPO</option>
+        <option>Silver HMO</option>
+        <option>Bronze Basic</option>
+        <option>Platinum Plus</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('memberModalOverlay')">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save member</button>
+    </div>
+  </form>
+</div>
+
+<script>
+/* =========================================================
+   IN-MEMORY MOCK DATA  (no backend / no persistence)
+   ========================================================= */
+let providers = [
+  { id:'PR-1001', name:'Dr. Alina Reyes', specialty:'Cardiology', location:'Hyderabad', phone:'(040) 555-0148', status:'active' },
+  { id:'PR-1002', name:'Dr. Kabir Sharma', specialty:'Pediatrics', location:'Bengaluru', phone:'(080) 555-0122', status:'active' },
+  { id:'PR-1003', name:'Dr. Meera Iyer', specialty:'Dermatology', location:'Hyderabad', phone:'(040) 555-0177', status:'inactive' },
+  { id:'PR-1004', name:'Dr. Farhan Ali', specialty:'Family Medicine', location:'Chennai', phone:'(044) 555-0110', status:'active' },
+  { id:'PR-1005', name:'Dr. Sunita Rao', specialty:'Orthopedics', location:'Hyderabad', phone:'(040) 555-0199', status:'active' },
+  { id:'PR-1006', name:'Dr. Vikram Nath', specialty:'Psychiatry', location:'Pune', phone:'(020) 555-0133', status:'active' },
+  { id:'PR-1007', name:'Dr. Leela Menon', specialty:'Neurology', location:'Bengaluru', phone:'(080) 555-0165', status:'inactive' },
+  { id:'PR-1008', name:'Dr. Rohan Das', specialty:'Oncology', location:'Chennai', phone:'(044) 555-0142', status:'active' },
+];
+
+let members = [
+  { id:'MB-2001', name:'Priya Nair', dob:'1988-03-14', plan:'Gold PPO', linkedProviderIds:['PR-1001','PR-1005'] },
+  { id:'MB-2002', name:'Arjun Verma', dob:'1975-11-02', plan:'Silver HMO', linkedProviderIds:['PR-1004'] },
+  { id:'MB-2003', name:'Zara Khan', dob:'1994-07-21', plan:'Platinum Plus', linkedProviderIds:[] },
+  { id:'MB-2004', name:'Devika Pillai', dob:'2001-01-30', plan:'Bronze Basic', linkedProviderIds:['PR-1002'] },
+  { id:'MB-2005', name:'Karan Malhotra', dob:'1968-09-09', plan:'Gold PPO', linkedProviderIds:['PR-1006','PR-1008'] },
+];
+
+let providerSeq = 1009;
+let memberSeq = 2006;
+let selectedMemberId = members[0].id;
+
+/* =========================================================
+   TAB NAVIGATION
+   ========================================================= */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    ['providers','members','linking'].forEach(t=>{
+      document.getElementById('panel-'+t).style.display = (t===tab) ? 'block' : 'none';
+    });
+    if(tab==='linking'){ renderLinking(); }
+  });
+});
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+function updateStatLine(){
+  document.getElementById('statLine').textContent = `${providers.length} providers · ${members.length} members`;
+}
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+/* =========================================================
+   PROVIDERS: render, filter, CRUD
+   ========================================================= */
+function refreshFilterOptions(){
+  const specialtySel = document.getElementById('specialtyFilter');
+  const locationSel = document.getElementById('locationFilter');
+  const currentSpecialty = specialtySel.value;
+  const currentLocation = locationSel.value;
+
+  const specialties = [...new Set(providers.map(p=>p.specialty))].sort();
+  const locations = [...new Set(providers.map(p=>p.location))].sort();
+
+  specialtySel.innerHTML = '<option value="">All specialties</option>' +
+    specialties.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  locationSel.innerHTML = '<option value="">All locations</option>' +
+    locations.map(l=>`<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+
+  specialtySel.value = currentSpecialty;
+  locationSel.value = currentLocation;
+
+  document.getElementById('specialtyOptions').innerHTML =
+    specialties.map(s=>`<option value="${escapeHtml(s)}">`).join('');
+}
+
+function renderProviders(){
+  refreshFilterOptions();
+  const q = document.getElementById('providerSearch').value.trim().toLowerCase();
+  const specialty = document.getElementById('specialtyFilter').value;
+  const location = document.getElementById('locationFilter').value;
+
+  const filtered = providers.filter(p=>{
+    const matchesQuery = !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q);
+    const matchesSpecialty = !specialty || p.specialty===specialty;
+    const matchesLocation = !location || p.location===location;
+    return matchesQuery && matchesSpecialty && matchesLocation;
+  });
+
+  const grid = document.getElementById('providerGrid');
+  if(filtered.length===0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No providers match this search. Try clearing a filter or add a new provider.</div>`;
+    updateStatLine();
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p=>`
+    <div class="index-card">
+      <span class="sub">${escapeHtml(p.specialty)}</span>
+      <div class="top-rule">
+        <h3>${escapeHtml(p.name)}</h3>
+        <div class="field"><span>ID</span> <span class="mono">${p.id}</span></div>
+        <div class="field"><span>Location</span> ${escapeHtml(p.location)}</div>
+        <div class="field"><span>Phone</span> ${escapeHtml(p.phone)}</div>
+        <div class="tag-row">
+          <span class="tag"><span class="status-dot status-${p.status}"></span>${p.status==='active'?'Active':'Inactive'}</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-ghost btn-small" onclick="openProviderModal('${p.id}')">Edit</button>
+          <button class="btn btn-danger btn-small" onclick="deleteProvider('${p.id}')">Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  updateStatLine();
+}
+
+function openProviderModal(id){
+  const isEdit = !!id;
+  document.getElementById('providerModalTitle').textContent = isEdit ? 'Edit provider' : 'Add provider';
+  document.getElementById('providerId').value = id || '';
+  if(isEdit){
+    const p = providers.find(x=>x.id===id);
+    document.getElementById('pName').value = p.name;
+    document.getElementById('pSpecialty').value = p.specialty;
+    document.getElementById('pLocation').value = p.location;
+    document.getElementById('pPhone').value = p.phone;
+    document.getElementById('pStatus').value = p.status;
+  } else {
+    document.getElementById('providerForm').reset();
+  }
+  refreshFilterOptions();
+  openModal('providerModalOverlay');
+}
+
+function saveProvider(e){
+  e.preventDefault();
+  const id = document.getElementById('providerId').value;
+  const data = {
+    name: document.getElementById('pName').value.trim(),
+    specialty: document.getElementById('pSpecialty').value.trim(),
+    location: document.getElementById('pLocation').value.trim(),
+    phone: document.getElementById('pPhone').value.trim(),
+    status: document.getElementById('pStatus').value,
+  };
+  if(id){
+    const p = providers.find(x=>x.id===id);
+    Object.assign(p, data);
+  } else {
+    const newId = 'PR-'+(providerSeq++);
+    providers.push({ id:newId, ...data });
+  }
+  closeModal('providerModalOverlay');
+  renderProviders();
+}
+
+function deleteProvider(id){
+  if(!confirm('Delete this provider? This will also remove it from any linked members.')) return;
+  providers = providers.filter(p=>p.id!==id);
+  members.forEach(m=>{ m.linkedProviderIds = m.linkedProviderIds.filter(pid=>pid!==id); });
+  renderProviders();
+}
+
+/* =========================================================
+   MEMBERS: render, CRUD
+   ========================================================= */
+function renderMembers(){
+  const q = document.getElementById('memberSearch').value.trim().toLowerCase();
+  const filtered = members.filter(m=>
+    !q || m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q)
+  );
+
+  const grid = document.getElementById('memberGrid');
+  if(filtered.length===0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No members match this search. Try clearing the search box or add a new member.</div>`;
+    updateStatLine();
+    return;
+  }
+
+  grid.innerHTML = filtered.map(m=>{
+    const linkedCount = m.linkedProviderIds.length;
+    return `
+    <div class="index-card">
+      <span class="sub">${escapeHtml(m.plan)}</span>
+      <div class="top-rule">
+        <h3>${escapeHtml(m.name)}</h3>
+        <div class="field"><span>Member ID</span> <span class="mono">${m.id}</span></div>
+        <div class="field"><span>DOB</span> ${escapeHtml(m.dob)}</div>
+        <div class="tag-row">
+          <span class="tag plan">${linkedCount} linked provider${linkedCount===1?'':'s'}</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-ghost btn-small" onclick="openMemberModal('${m.id}')">Edit</button>
+          <button class="btn btn-danger btn-small" onclick="deleteMember('${m.id}')">Delete</button>
+        </div>
+      </div>
+    </div>
+  `}).join('');
+  updateStatLine();
+}
+
+function openMemberModal(id){
+  const isEdit = !!id;
+  document.getElementById('memberModalTitle').textContent = isEdit ? 'Edit member' : 'Add member';
+  document.getElementById('memberId').value = id || '';
+  if(isEdit){
+    const m = members.find(x=>x.id===id);
+    document.getElementById('mName').value = m.name;
+    document.getElementById('mDob').value = m.dob;
+    document.getElementById('mPlan').value = m.plan;
+  } else {
+    document.getElementById('memberForm').reset();
+  }
+  openModal('memberModalOverlay');
+}
+
+function saveMember(e){
+  e.preventDefault();
+  const id = document.getElementById('memberId').value;
+  const data = {
+    name: document.getElementById('mName').value.trim(),
+    dob: document.getElementById('mDob').value,
+    plan: document.getElementById('mPlan').value,
+  };
+  if(id){
+    const m = members.find(x=>x.id===id);
+    Object.assign(m, data);
+  } else {
+    const newId = 'MB-'+(memberSeq++);
+    members.push({ id:newId, ...data, linkedProviderIds:[] });
+    selectedMemberId = newId;
+  }
+  closeModal('memberModalOverlay');
+  renderMembers();
+}
+
+function deleteMember(id){
+  if(!confirm('Delete this member? This will remove their provider assignments.')) return;
+  members = members.filter(m=>m.id!==id);
+  if(selectedMemberId===id){
+    selectedMemberId = members.length ? members[0].id : null;
+  }
+  renderMembers();
+}
+
+/* =========================================================
+   LINKING: pick a member, toggle provider assignment
+   ========================================================= */
+function renderLinking(){
+  const picker = document.getElementById('memberPicker');
+  if(members.length===0){
+    picker.innerHTML = `<div class="empty-state">No members yet. Add one from the Members tab.</div>`;
+    document.getElementById('linkChecklist').innerHTML = '';
+    return;
+  }
+  if(!selectedMemberId || !members.find(m=>m.id===selectedMemberId)){
+    selectedMemberId = members[0].id;
+  }
+
+  picker.innerHTML = members.map(m=>`
+    <button class="member-pick-btn ${m.id===selectedMemberId?'active':''}" onclick="selectMemberForLinking('${m.id}')">
+      ${escapeHtml(m.name)}
+      <span class="id">${m.id} · ${m.linkedProviderIds.length} linked</span>
+    </button>
+  `).join('');
+
+  renderLinkChecklist();
+}
+
+function selectMemberForLinking(id){
+  selectedMemberId = id;
+  renderLinking();
+}
+
+function renderLinkChecklist(){
+  const list = document.getElementById('linkChecklist');
+  const member = members.find(m=>m.id===selectedMemberId);
+  if(!member){ list.innerHTML=''; return; }
+
+  if(providers.length===0){
+    list.innerHTML = `<div class="empty-state">No providers yet. Add one from the Providers tab.</div>`;
+    return;
+  }
+
+  list.innerHTML = providers.map(p=>{
+    const isLinked = member.linkedProviderIds.includes(p.id);
+    return `
+    <div class="link-row ${isLinked?'linked':''}">
+      <div class="info">
+        <b>${escapeHtml(p.name)}</b>
+        <span>${escapeHtml(p.specialty)} · ${escapeHtml(p.location)}</span>
+      </div>
+      <button class="switch ${isLinked?'on':''}" aria-label="Toggle link" onclick="toggleLink('${p.id}')"></button>
+    </div>
+  `}).join('');
+}
+
+function toggleLink(providerId){
+  const member = members.find(m=>m.id===selectedMemberId);
+  if(!member) return;
+  const idx = member.linkedProviderIds.indexOf(providerId);
+  if(idx===-1){
+    member.linkedProviderIds.push(providerId);
+  } else {
+    member.linkedProviderIds.splice(idx,1);
+  }
+  renderLinkChecklist();
+  renderLinking();
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+renderProviders();
+renderMembers();
+updateStatLine();
+</script>
+</body>
+</html>
